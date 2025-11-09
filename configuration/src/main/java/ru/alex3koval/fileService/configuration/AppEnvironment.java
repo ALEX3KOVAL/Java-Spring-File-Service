@@ -19,7 +19,7 @@ public record AppEnvironment(
     public record S3Props(
         String login,
         String password,
-        Map<String, S3HostProps> hostProps,
+        Map<String, S3HostProps> hostProps
 
     ) {
         public record S3HostProps(
