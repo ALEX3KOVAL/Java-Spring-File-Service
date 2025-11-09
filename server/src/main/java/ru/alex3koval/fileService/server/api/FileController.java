@@ -4,7 +4,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 import ru.alex3koval.eventingImpl.factory.TransactionalOutBoxReactiveEventPusherFactory;
@@ -49,10 +48,5 @@ public class FileController {
             .create(dto)
             .execute()
             .map(bytes -> ResponseEntity.ok().body(1L));
-    }
-
-    @PostMapping
-    public Mono<ResponseEntity<?>> uploadFile() {
-
     }
 }
