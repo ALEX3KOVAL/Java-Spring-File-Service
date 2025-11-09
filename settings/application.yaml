@@ -1,0 +1,101 @@
+app:
+  s3:
+    login: ${APP_AWS_LOGIN}
+    password: ${APP_AWS_PASSWORD}
+    hostProps: {
+      public: {
+        host: ${APP_AWS_PUBLIC_HOST},
+        region: ${APP_AWS_PUBLIC_REGION},
+        bucket: ${APP_AWS_PUBLIC_BUCKET},
+        bucketUrl: ${APP_AWS_PUBLIC_BUCKET_URL},
+        duration: ${APP_AWS_LINK_DURATION},
+        pathToFolder: ${APP_AWS_PATH_TO_PUBLIC_FOLDER}
+      },
+      private: {
+        host: ${APP_AWS_PRIVATE_HOST},
+        region: ${APP_AWS_PRIVATE_REGION},
+        bucket: ${APP_AWS_PRIVATE_BUCKET},
+        duration: ${APP_AWS_LINK_DURATION}
+      }
+    }
+
+  eventer:
+    topic-params: [
+      {
+        topic: "file",
+        group_id: "fileCreation"
+      },
+      {
+        topic: "file.DLT",
+        group_id: "fileCreation"
+      }
+    ]
+  retry: {
+    file: {
+      maxAttempts: 3,
+      minDelay: 500,
+      jitter: 0.5
+    }
+  }
+  cdc:
+    publication-name: "transactional_outbox_pub"
+    slot-name: "debezium_file_service_slot"
+    name: "postgres-transactional-outbox-connector"
+    plugin-name: "pgoutput"
+    offset-storage-class: "org.apache.kafka.connect.storage.FileOffsetBackingStore"
+    offset-storage-file-name: ${APP_CDC_OFFSET_STORAGE_FILE_FILENAME}
+    offset-storage-file-folder-path: ${APP_CDC_OFFSET_STORAGE_FILE_FOLDER_PATH}
+    offset-flush-interval-millis: 60000
+    topic-prefix: ${APP_CDC_TOPIC_PREFIX}
+    db-host: ${APP_POSTGRES_HOSTNAME}
+    db-port: ${APP_POSTGRES_PORT}
+    db-user: ${APP_POSTGRES_USER}
+    db-password: ${APP_POSTGRES_PASSWORD}
+    db-name: ${APP_POSTGRES_DB}
+    schema-include-list: "public"
+    table-include-list: "public.transactional_outbox"
+    column-include-list: "public.transactional_outbox.id,public.transactional_outbox.name,public.transactional_outbox.topic,public.transactional_outbox.json,public.transactional_outbox.status,public.transactional_outbox.created_at"
+  web-client:
+    fileService: {
+      protocol: ${APP_FILE_SERVICE_HTTP_PROTOCOL},
+      host: ${APP_FILE_SERVICE_HOST},
+      port: ${APP_FILE_SERVICE_PORT}
+    }
+
+server:
+  port: ${APP_SERVER_PORT}
+
+spring:
+  kafka:
+    consumer:
+      auto-offset-reset: earliest
+      properties:
+        spring.json.trusted.packages.packages: "*"
+      heartbeat-interval: 15000
+      session-timeout: 45000
+      max-poll-interval: 300000
+    admin:
+      auto-create: off
+      properties:
+        client.id: my-admin-client
+    bootstrap-servers: ${APP_KAFKA_BOOTSTRAP_SERVER}
+
+  freemarker:
+    cache: false
+    charset: UTF-8
+    check-template-location: false
+    suffix: ".html"
+  r2dbc:
+    url: ${APP_POSTGRES_R2DBC_URL}
+    username: ${APP_POSTGRES_USER}
+    password: ${APP_POSTGRES_PASSWORD}
+    pool:
+      enabled: true
+      initial-size: 5
+      max-size: 20
+      max-idle-time: 30m
+      validation-query: SELECT 1
+  data:
+    r2dbc:
+      repositories:
+        enabled: true
